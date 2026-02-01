@@ -1,10 +1,42 @@
+def has_repeated_chars(password: str) -> bool:
+    count = 1
+    for i in range(1, len(password)):
+        if password[i] == password[i - 1]:
+            count += 1
+            if count >= 3:
+                return True
+        else:
+            count = 1
+    return False
+
+
+def has_sequence(password: str) -> bool:
+    lower = password.lower()
+    for i in range(len(lower) - 2):
+        a = ord(lower[i])
+        b = ord(lower[i + 1])
+        c = ord(lower[i + 2])
+        if b == a + 1 and c == b + 1:
+            return True
+    return False
+
+
+def has_year(password: str) -> bool:
+    for i in range(len(password) - 3):
+        chunk = password[i:i + 4]
+        if chunk.isdigit():
+            year = int(chunk)
+            if 1900 <= year <= 2099:
+                return True
+    return False
+
+
 def check_strength(password: str) -> dict:
     score = 0
     reasons = []
 
     length = len(password)
 
-    # Length check
     if length < 8:
         return {
             "score": 10,
@@ -12,13 +44,11 @@ def check_strength(password: str) -> dict:
             "reasons": ["Password is too short"]
         }
 
-    # Length scoring
     if length >= 12:
         score += 30
     else:
         score += 20
 
-    # Character variety
     has_lower = has_upper = has_digit = has_symbol = False
 
     for ch in password:
@@ -37,7 +67,6 @@ def check_strength(password: str) -> dict:
     if variety < 2:
         reasons.append("Very low character variety")
 
-    # Pattern penalties
     if has_repeated_chars(password):
         score -= 15
         reasons.append("Contains repeated characters")
@@ -50,10 +79,8 @@ def check_strength(password: str) -> dict:
         score -= 10
         reasons.append("Contains a year pattern")
 
-    # Clamp score
     score = max(0, min(score, 100))
 
-    # Final label
     if score >= 70:
         label = "strong"
     elif score >= 40:
