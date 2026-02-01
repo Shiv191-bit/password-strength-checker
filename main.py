@@ -1,3 +1,4 @@
+from breach.checker import check_password_breach
 from core.strength import check_strength
 
 if __name__ == "__main__":
