@@ -4,24 +4,22 @@ def check_strength(password: str) -> dict:
 
     length = len(password)
 
-    # length check
+    # Length check
     if length < 8:
-        reasons.append("Password is too short")
         return {
             "score": 10,
             "label": "weak",
-            "reasons": reasons
+            "reasons": ["Password is too short"]
         }
 
+    # Length scoring
     if length >= 12:
         score += 30
     else:
         score += 20
 
-    has_lower = False
-    has_upper = False
-    has_digit = False
-    has_symbol = False
+    # Character variety
+    has_lower = has_upper = has_digit = has_symbol = False
 
     for ch in password:
         if ch.islower():
@@ -39,6 +37,23 @@ def check_strength(password: str) -> dict:
     if variety < 2:
         reasons.append("Very low character variety")
 
+    # Pattern penalties
+    if has_repeated_chars(password):
+        score -= 15
+        reasons.append("Contains repeated characters")
+
+    if has_sequence(password):
+        score -= 15
+        reasons.append("Contains sequential characters")
+
+    if has_year(password):
+        score -= 10
+        reasons.append("Contains a year pattern")
+
+    # Clamp score
+    score = max(0, min(score, 100))
+
+    # Final label
     if score >= 70:
         label = "strong"
     elif score >= 40:
